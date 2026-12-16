@@ -229,7 +229,10 @@ function setup_gems() {
 
   for package in "${drjekyll_packages[@]}"; do
     local package_name="${package%%:*}"
-    local package_version="${package#*:}"
+    local package_version=""
+    if [[ "$package" == *:* ]]; then
+      package_version="${package#*:}"
+    fi
     if ! gemfile_contains "$USER_GEMFILE" "$package_name"; then
       add_package_to_gemfile "$USER_GEMFILE" "$package_name" "$package_version"
     else
