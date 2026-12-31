@@ -1,0 +1,35 @@
+---
+name: Build Action
+
+# Builds the image from this checkout, so base image and gem bumps are tested before release.
+on: # yamllint disable-line rule:truthy
+  pull_request:
+  push:
+    branches:
+      - "develop"
+  # Catch breakage from outside the repository before a consumer does.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read # for actions/checkout
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Dr. Jekyll Build
+        uses: ./
+        with:
+          input_dir: ./docs
+          output_dir: ./_site
+
+      - name: Verify output
+        run: test -s ./_site/index.html

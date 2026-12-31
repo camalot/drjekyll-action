@@ -1,5 +1,7 @@
 ---
-remote_theme: just-the-docs/just-the-docs
+# The theme comes from the just-the-docs gem pinned in Gemfile.lock. A remote_theme
+# would download whatever is on the theme's default branch at build time.
+theme: just-the-docs
 
 drjekyll:
   version: 1.0.0

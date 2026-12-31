@@ -16,7 +16,7 @@ updates:
 
   # 3. Ruby (Gemfile & Gemfile.lock)
   - package-ecosystem: "bundler"
-    directory: "/"
+    directory: "/drjekyll"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

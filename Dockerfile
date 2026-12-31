@@ -1,10 +1,13 @@
 # Need a base image with Jekyll and Ruby installed
 # The official Jekyll image is a good choice as it comes pre-configured with everything needed to build and serve Jekyll sites.
 
-FROM ruby:4-slim-trixie
+# Pin the exact patch version. A floating tag (e.g. ruby:4) moves to new Ruby releases
+# that native gems may not compile against yet. Dependabot proposes upgrades.
+FROM ruby:4.0.10-slim-trixie
 
 ARG TARGETARCH=amd64
-ARG YQ_VERSION=4.44.3
+# Version of yq to install. I wish we could get dependabot to tell us about this dependency as well.
+ARG YQ_VERSION=4.55.1
 
 # Native gems (e.g., bigdecimal) require a compiler toolchain on slim images.
 RUN apt-get update \
@@ -17,8 +20,8 @@ RUN apt-get update \
 	&& /tmp/yq --version \
 	&& mv /tmp/yq /usr/local/bin/yq
 
-# Install Jekyll and Bundler
-RUN gem install bundler
+# Use the Bundler shipped with the base image; never download another one to match a lockfile.
+ENV BUNDLE_VERSION=system
 
 # copy the jekyll base files to the container
 WORKDIR /app
@@ -27,7 +30,7 @@ COPY drjekyll/. /app/docs/
 COPY entrypoint.sh /entrypoint.sh
 
 # Install dependencies
-RUN bundle config set path /app/docs/vendor/bundle && bundle install --gemfile=/app/docs/Gemfile
+RUN bundle config set path /app/docs/vendor/bundle && BUNDLE_FROZEN=true bundle install --gemfile=/app/docs/Gemfile
 
 RUN chmod +x /entrypoint.sh
 

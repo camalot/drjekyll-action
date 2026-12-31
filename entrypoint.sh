@@ -218,7 +218,19 @@ function setup_gems() {
 
   cp "$USER_GEMFILE" "$TEMP_GEMFILE"
   USER_GEMFILE="$TEMP_GEMFILE"
+  # Gems are appended below; a missing final newline would join two 'gem' lines.
+  if [ -n "$(tail -c 1 "$USER_GEMFILE")" ]; then
+    echo >> "$USER_GEMFILE"
+  fi
   log_info "Using temporary Gemfile: $USER_GEMFILE"
+
+  # Without a lockfile every run resolves to the newest published gems. Seeding it keeps
+  # the versions tested in the image; only gems the user adds or constrains differently change.
+  if [ -f "$DRJEKYLL_DOCS_DIR/Gemfile.lock" ]; then
+    cp "$DRJEKYLL_DOCS_DIR/Gemfile.lock" "$TEMP_GEMFILE.lock"
+  else
+    log_warn "No DrJekyll Gemfile.lock found; gem versions will be resolved from scratch."
+  fi
 
   local drjekyll_packages=()
   mapfile -t drjekyll_packages < <(get_drjekyll_packages)
@@ -242,7 +254,7 @@ function setup_gems() {
 
   group_start "Bundle install"
   log_info "Installing gems with Gemfile '$USER_GEMFILE' into '$target_dir/vendor/bundle'..."
-  if BUNDLE_GEMFILE="$USER_GEMFILE" BUNDLE_PATH="$target_dir/vendor/bundle" bundle install; then
+  if BUNDLE_GEMFILE="$USER_GEMFILE" BUNDLE_PATH="$target_dir/vendor/bundle" bundle install --prefer-local; then
     :
   else
     command_status=$?
@@ -469,7 +481,7 @@ function prepare_user_config() {
     return
   fi
 
-  local reserved_keys=(remote_theme destination url baseurl source)
+  local reserved_keys=(theme remote_theme destination url baseurl source)
   for key in "${reserved_keys[@]}"; do
     log_info "Removing DrJekyll-owned key '$key' from user config if present..."
     if yq eval "del(.$key)" -i "$user_config"; then
