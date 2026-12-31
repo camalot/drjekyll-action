@@ -1,9 +1,10 @@
 # Need a base image with Jekyll and Ruby installed
 # The official Jekyll image is a good choice as it comes pre-configured with everything needed to build and serve Jekyll sites.
 
-# Pin the exact patch version. A floating tag (e.g. ruby:4) moves to new Ruby releases
-# that native gems may not compile against yet. Dependabot proposes upgrades.
-FROM ruby:4.0.10-slim-trixie
+# Pin the exact patch version and digest. A floating tag (e.g. ruby:4) moves to new Ruby releases
+# that native gems may not compile against yet, and even an exact tag can be rebuilt.
+# Dependabot proposes upgrades.
+FROM ruby:4.0.10-slim-trixie@sha256:a8dbaa17068941812c9eeee3cfccf8ee4e46ca862eb70edf12659bc261b49f57
 
 ARG TARGETARCH=amd64
 # Version of yq to install. I wish we could get dependabot to tell us about this dependency as well.

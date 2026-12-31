@@ -93,6 +93,14 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
+## Releasing
+
+Run the **Release** workflow from the `develop` branch. It is a dry run by default, which shows the next version and release notes in the run summary.
+
+With `dry-run` unchecked, it updates `CHANGELOG.md`, creates the `vX.Y.Z` tag, moves `vX` and `vX.Y` to it, and publishes a GitHub Release. The version is calculated from [Conventional Commits](https://www.conventionalcommits.org/).
+
+Repositories that use an Actions lockfile keep the old commit until they run `gh actions-lock --relock`.
+
 ## Repository Layout
 
 Place your documentation source in a directory (typically `docs/`) alongside a `_config.yml`:

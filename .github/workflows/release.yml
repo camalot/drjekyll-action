@@ -1,0 +1,70 @@
+---
+name: Release
+
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run: show the next version and release notes without changing anything"
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: "release"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    permissions:
+      contents: read # for actions/checkout
+    uses: ./.github/workflows/build.yml
+
+  release:
+    if: github.ref == 'refs/heads/develop'
+    needs: verify
+    permissions:
+      contents: write # to push the changelog commit, tags and release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # version detection needs the full history and tags
+
+      - name: Get Next Version
+        id: version
+        uses: camalot/actions/version/get@v1.9.1
+        with:
+          default_version: v1.0.0
+          fail_on_default: true
+          fail_on_same_version: true
+          token: ${{ github.token }}
+
+      - name: Preview Release Notes
+        if: ${{ inputs.dry-run }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag_major_minor_patch }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Dry run: ${TAG} release notes"
+            git-cliff --tag "${TAG}" --unreleased --strip header
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # Commits the changelog, creates vX.Y.Z, moves vX and vX.Y, and publishes the GitHub Release.
+      - name: Release
+        if: ${{ !inputs.dry-run }}
+        uses: camalot/actions/version/release@v1.9.1
+        env:
+          UPDATE_FILE_PACKAGE_JSON: package.json
+        with:
+          tag_major: ${{ steps.version.outputs.tag_major }}
+          tag_major_minor: ${{ steps.version.outputs.tag_major_minor }}
+          tag_major_minor_patch: ${{ steps.version.outputs.tag_major_minor_patch }}
+          token: ${{ github.token }}

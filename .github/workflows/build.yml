@@ -11,6 +11,8 @@ on: # yamllint disable-line rule:truthy
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
+  # Run by release.yml before it publishes.
+  workflow_call:
 
 permissions: {}
 
@@ -21,15 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Dr. Jekyll Build
-        uses: ./
+        uses: $/
         with:
           input_dir: ./docs
           output_dir: ./_site
 
       - name: Verify output
+        shell: bash
         run: test -s ./_site/index.html
