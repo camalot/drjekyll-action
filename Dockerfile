@@ -4,7 +4,7 @@
 # Pin the exact patch version and digest. A floating tag (e.g. ruby:4) moves to new Ruby releases
 # that native gems may not compile against yet, and even an exact tag can be rebuilt.
 # Dependabot proposes upgrades.
-FROM ruby:4.0.10-slim-trixie@sha256:a8dbaa17068941812c9eeee3cfccf8ee4e46ca862eb70edf12659bc261b49f57
+FROM ruby:4.1.0-slim-trixie@sha256:3f3a5326879d9881702b780805a42d9b2865ba103564f66a60c7eb8adcfeac6a
 
 ARG TARGETARCH=amd64
 # Version of yq to install. I wish we could get dependabot to tell us about this dependency as well.
